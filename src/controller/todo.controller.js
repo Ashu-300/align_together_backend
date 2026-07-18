@@ -48,11 +48,13 @@ const getAllTodos = async (req, res) => {
 
 const getTodoByID = async (req, res) => {
   try {
-    
     const todoID = req.params.id;
+    const todoItem = await Todo.findOne({
+      _id: todoID,
+      userID: req.user._id,
+    });
 
-    const todoItem = await Todo.findById(todoID); 
-     if (!todoItem) {
+    if (!todoItem) {
       return res.status(404).json({
         success: false,
         message: "Todo not found"
@@ -76,8 +78,8 @@ const getTodoByID = async (req, res) => {
 
 const updateTodo = async (req, res) => {
   try {
-    const todoItem = await Todo.findByIdAndUpdate(
-      req.params.id,
+    const todoItem = await Todo.findOneAndUpdate(
+      { _id: req.params.id, userID: req.user._id },
       req.body,
       { new: true }
     );
@@ -108,8 +110,8 @@ const updateTodoStatus = async (req, res) => {
   try {
     const { status } = req.body;
 
-    const todoItem = await Todo.findByIdAndUpdate(
-      req.params.id,
+    const todoItem = await Todo.findOneAndUpdate(
+      { _id: req.params.id, userID: req.user._id },
       { status },
       { new: true }
     );
@@ -138,9 +140,12 @@ const updateTodoStatus = async (req, res) => {
 
 const deleteTodo = async (req, res) => {
   try {
-    const todoItem = await Todo.findByIdAndDelete(req.params.id);
+    const todoItem = await Todo.findOneAndDelete({
+      _id: req.params.id,
+      userID: req.user._id,
+    });
 
-    if (!todoItem) {  
+    if (!todoItem) {
       return res.status(404).json({
         success: false,
         message: "Todo not found"
